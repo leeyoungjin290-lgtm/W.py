@@ -23,10 +23,6 @@ def make_freq(model, a, b, period):
         f = lambda t: a + 0 * t
         F = lambda t: a * t
         latex_f = rf"f(t) = {a:g}"
-    elif model == "선형 증가 (f(t) = a + bt)":
-        f = lambda t: a + b * t
-        F = lambda t: a * t + b * t**2 / 2
-        latex_f = rf"f(t) = {a:g} + {b:g}t"
     else:  # 사인형 변동
         w = 2 * np.pi / period
         f = lambda t: a + b * np.sin(w * t)
@@ -41,16 +37,14 @@ def make_freq(model, a, b, period):
 st.sidebar.header("⚙️ 걸음 발생 빈도 f(t) 설정")
 model = st.sidebar.radio(
     "모델 선택",
-    ["일정 (f(t) = a)", "선형 증가 (f(t) = a + bt)", "사인형 변동 (f(t) = a + b·sin)"],
-    help="보고서에서는 '일정' 모델을 사용했고, 한계점에서 제시한 '시간에 따라 변하는 함수'는 나머지 두 모델로 확인할 수 있어요.",
+    ["일정 (f(t) = a)", "사인형 변동 (f(t) = a + b·sin)"],
+    help="보고서에서는 '일정' 모델을 사용했고, 한계점에서 제시한 '시간에 따라 변하는 함수'는 사인형 변동 모델로 확인할 수 있어요.",
 )
 T = st.sidebar.slider("측정 시간 T (초)", 1.0, 30.0, 5.0, 0.5)
 a = st.sidebar.slider("기본 걸음 빈도 a (걸음/초)", 0.5, 4.0, 2.0, 0.1)
 
 b, period = 0.0, 4.0
-if model.startswith("선형"):
-    b = st.sidebar.slider("증가율 b (걸음/초²)", 0.0, 0.5, 0.1, 0.01)
-elif model.startswith("사인형"):
+if model.startswith("사인형"):
     b = st.sidebar.slider("변동 폭 b (걸음/초)", 0.0, 2.0, 0.8, 0.1)
     period = st.sidebar.slider("변동 주기 (초)", 2.0, 20.0, 8.0, 1.0)
 
@@ -214,7 +208,7 @@ with st.expander("📌 탐구의 한계 및 확장 방향"):
     st.markdown(
         """
 - 보고서의 기본 모델은 **일정한 빈도(초당 2걸음)** 를 가정했기 때문에 실제 보행 속도 변화를 반영하지 못합니다.
-- 이 앱의 **선형 증가 / 사인형 변동** 모델은 '시간에 따라 변하는 f(t)'로 모델을 확장한 예시입니다.
+- 이 앱의 **사인형 변동** 모델은 '시간에 따라 변하는 f(t)'로 모델을 확장한 예시입니다.
 - 걸음 수는 정수인데 적분 값은 실수이므로, 적분은 **평균적인 누적량**을 알려 주는 모델이라는 점도 함께 생각해 볼 수 있습니다.
 - 실제 만보기는 센서 잡음 제거(필터), 기준값 설정, 최소 걸음 간격 등의 알고리즘을 함께 사용합니다.
         """
